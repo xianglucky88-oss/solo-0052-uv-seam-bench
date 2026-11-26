@@ -1,0 +1,135 @@
+{
+  "project_shape": "frontend",
+  "modules": [
+    {
+      "id": "mesh",
+      "path": "src/mesh",
+      "responsibility": "校验、拓扑和岛归属"
+    },
+    {
+      "id": "geometry",
+      "path": "src/geometry",
+      "responsibility": "三维面积、UV 朝向和密度"
+    },
+    {
+      "id": "raster",
+      "path": "src/raster",
+      "responsibility": "有界像素覆盖与探针"
+    },
+    {
+      "id": "audit",
+      "path": "src/audit",
+      "responsibility": "组合网格和覆盖结果"
+    },
+    {
+      "id": "plot",
+      "path": "src/plot",
+      "responsibility": "矢量与栅格图纸"
+    },
+    {
+      "id": "browser",
+      "path": "src/browser",
+      "responsibility": "文件导入、选择与导出"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "mesh",
+      "name": "网格导入",
+      "entry": "样例或本地 JSON",
+      "success": "保留逐角 UV 并生成审计",
+      "failure": "无效索引拒绝",
+      "module_ids": [
+        "mesh",
+        "geometry",
+        "audit"
+      ],
+      "steps": [
+        "样例或本地 JSON",
+        "保留逐角 UV 并生成审计"
+      ],
+      "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const mesh=parse(JSON.stringify(sample)); assert.equal(inspect(mesh,64).faces.length,5); assert.throws(()=>parse(JSON.stringify({...sample,vertices:[[0,0,0]]})));'"
+    },
+    {
+      "id": "seams",
+      "name": "接缝与归岛",
+      "entry": "生成网格拓扑",
+      "success": "共享连续边的面归岛",
+      "failure": "非流形边保留为单独状态",
+      "module_ids": [
+        "mesh",
+        "geometry",
+        "audit",
+        "plot"
+      ],
+      "steps": [
+        "生成网格拓扑",
+        "共享连续边的面归岛"
+      ],
+      "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const a=inspect(sample,64); assert.equal(a.summary.islands,3); assert.equal(a.summary.seams,1); assert.equal(a.faces[0].island,a.faces[1].island); const f=sample.faces[0]; assert.ok(inspect({...sample,faces:[f,f,f]},32).summary.nonmanifold>0);'"
+    },
+    {
+      "id": "raster",
+      "name": "像素覆盖",
+      "entry": "选择采样分辨率",
+      "success": "重叠及分辨率可核对",
+      "failure": "共享边不重复计数",
+      "module_ids": [
+        "mesh",
+        "geometry",
+        "raster",
+        "audit"
+      ],
+      "steps": [
+        "选择采样分辨率",
+        "重叠及分辨率可核对"
+      ],
+      "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const simple=inspect({...sample,faces:sample.faces.slice(0,2)},64); assert.equal(simple.summary.overlap,0); const a=inspect(sample,64), b=inspect(sample,128); assert.ok(a.summary.overlap>0); assert.ok(b.summary.covered>a.summary.covered); assert.equal(point(a.raster,1,.5),null);'"
+    },
+    {
+      "id": "faces",
+      "name": "面属性",
+      "entry": "读取面表",
+      "success": "计算面积密度和翻转",
+      "failure": "越界及退化可辨别",
+      "module_ids": [
+        "mesh",
+        "geometry",
+        "audit"
+      ],
+      "steps": [
+        "读取面表",
+        "计算面积密度和翻转"
+      ],
+      "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const a=inspect(sample,64); assert.ok(a.faces[2].outside); assert.ok(a.faces[4].flipped); const b=inspect({...sample,faces:[{...sample.faces[0],uv:[[0,0],[0,0],[0,0]]}]},32); assert.equal(b.faces[0].density,null); assert.equal(b.summary.covered,0);'"
+    },
+    {
+      "id": "svg",
+      "name": "图纸输出",
+      "entry": "导出当前矢量图",
+      "success": "选中面的描边进入同一图纸",
+      "failure": "导出不改变报告",
+      "module_ids": [
+        "mesh",
+        "audit",
+        "plot",
+        "browser"
+      ],
+      "steps": [
+        "导出当前矢量图",
+        "选中面的描边进入同一图纸"
+      ],
+      "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const a=inspect(sample,64); assert.equal(diagram(a,1),diagram(a,1)); assert.notEqual(diagram(a,1),diagram(a,null)); assert.match(diagram(a,1),/stroke-dasharray/); assert.equal(a.faces.length,5);'"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "error_propagation",
+      "capacity",
+      "policy_rules",
+      "export_freeze",
+      "snapshot_consistency",
+      "lineage"
+    ]
+  }
+}

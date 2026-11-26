@@ -1,0 +1,31 @@
+{
+  "language": "JavaScript ES modules",
+  "project_shape": "frontend",
+  "source_extensions": [
+    ".mjs"
+  ],
+  "build_command": "npm run build",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "mesh",
+      "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const mesh=parse(JSON.stringify(sample)); assert.equal(inspect(mesh,64).faces.length,5); assert.throws(()=>parse(JSON.stringify({...sample,vertices:[[0,0,0]]})));'"
+    },
+    {
+      "workflow_id": "seams",
+      "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const a=inspect(sample,64); assert.equal(a.summary.islands,3); assert.equal(a.summary.seams,1); assert.equal(a.faces[0].island,a.faces[1].island); const f=sample.faces[0]; assert.ok(inspect({...sample,faces:[f,f,f]},32).summary.nonmanifold>0);'"
+    },
+    {
+      "workflow_id": "raster",
+      "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const simple=inspect({...sample,faces:sample.faces.slice(0,2)},64); assert.equal(simple.summary.overlap,0); const a=inspect(sample,64), b=inspect(sample,128); assert.ok(a.summary.overlap>0); assert.ok(b.summary.covered>a.summary.covered); assert.equal(point(a.raster,1,.5),null);'"
+    },
+    {
+      "workflow_id": "faces",
+      "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const a=inspect(sample,64); assert.ok(a.faces[2].outside); assert.ok(a.faces[4].flipped); const b=inspect({...sample,faces:[{...sample.faces[0],uv:[[0,0],[0,0],[0,0]]}]},32); assert.equal(b.faces[0].density,null); assert.equal(b.summary.covered,0);'"
+    },
+    {
+      "workflow_id": "svg",
+      "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const a=inspect(sample,64); assert.equal(diagram(a,1),diagram(a,1)); assert.notEqual(diagram(a,1),diagram(a,null)); assert.match(diagram(a,1),/stroke-dasharray/); assert.equal(a.faces.length,5);'"
+    }
+  ]
+}
