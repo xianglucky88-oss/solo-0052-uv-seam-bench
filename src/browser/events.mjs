@@ -1,6 +1,5 @@
 import {probe} from './probe.mjs';
 import {openMesh} from './import.mjs';
-import {exportDiagram} from './export.mjs';
 export function bind(ui, controller) {
   let loading = 0;
   ui.file.addEventListener('change', async () => {
@@ -15,7 +14,6 @@ export function bind(ui, controller) {
   });
   ui.demo.addEventListener('click', () => { loading++; controller.demo(); });
   ui.resolution.addEventListener('change', controller.resize);
-  ui.download.addEventListener('click', () => exportDiagram(controller.audit(), controller.selected()));
   ui.raster.addEventListener('click', event => {
     const hit = probe(event, controller.audit());
     if (!hit) return;

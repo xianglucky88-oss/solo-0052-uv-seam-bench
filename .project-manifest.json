@@ -17,6 +17,11 @@
       "responsibility": "有界像素覆盖与探针"
     },
     {
+      "id": "compare",
+      "path": "src/compare",
+      "responsibility": "同物理坐标系两版的工作平面缝分段比较与跨版物理点定位"
+    },
+    {
       "id": "audit",
       "path": "src/audit",
       "responsibility": "组合网格和覆盖结果"
@@ -120,6 +125,27 @@
         "选中面的描边进入同一图纸"
       ],
       "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const a=inspect(sample,64); assert.equal(diagram(a,1),diagram(a,1)); assert.notEqual(diagram(a,1),diagram(a,null)); assert.match(diagram(a,1),/stroke-dasharray/); assert.equal(a.faces.length,5);'"
+    },
+    {
+      "id": "compare",
+      "name": "双版同物理坐标核对",
+      "entry": "旧版选面确定工作平面并载入两版 JSON",
+      "success": "缝分段标出新增/消失/维持/待核及两版两侧 UV，覆盖图可跨版定位同一物理点",
+      "failure": "待核区分缺面、表面重叠或对应歧义、无有效 UV",
+      "module_ids": [
+        "mesh",
+        "geometry",
+        "compare",
+        "raster",
+        "plot",
+        "browser"
+      ],
+      "steps": [
+        "旧版选面确定工作平面",
+        "比较平面内两版非退化物理三角的缝分段",
+        "选面后在覆盖图跨版定位同一物理点"
+      ],
+      "verification": "node verify/compare.test.mjs && node verify/dom.smoke.mjs"
     }
   ],
   "complexity": {

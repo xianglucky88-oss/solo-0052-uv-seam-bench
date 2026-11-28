@@ -1,6 +1,33 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹域校核</title><link rel="stylesheet" href="./style.css"><script type="module" src="./src/main.mjs"></script></head>
-<body><header><h1>纹域校核</h1><div class="tools"><button id="demo">折面样例</button><label>打开网格 <input id="file" type="file" accept=".json,application/json"></label><label>栅格 <select id="resolution"><option>32</option><option selected>64</option><option>128</option><option>256</option></select></label><button id="download">导出 SVG</button></div></header>
-<main><div class="meta"><strong id="filename"></strong><span id="status" role="status"></span></div><div id="summary" class="summary" aria-live="polite"></div>
-<div class="workspace"><section><h2>UV 矢量校样</h2><div id="vector" class="panel"></div><p>虚线标出接缝和非流形边。</p></section><section><h2>像素覆盖</h2><canvas id="raster" class="panel" aria-label="像素覆盖栅格"></canvas><p id="probe" aria-live="polite"></p></section></div>
-<section><h2>面检查</h2><div class="table"><table><thead><tr><th scope="col">面</th><th scope="col">岛</th><th scope="col">提示</th><th scope="col">面积密度</th><th scope="col">命中像素</th></tr></thead><tbody id="rows"></tbody></table></div></section></main></body></html>
+<body><header><h1>纹域校核</h1><div class="tools">
+<select id="mode"><option value="single">单版校核</option><option value="compare">双版核对</option></select>
+<button id="demo">折面样例</button>
+<div id="single-tools" class="tool-group"><label>打开网格 <input id="file" type="file" accept=".json,application/json"></label></div>
+<div id="compare-tools" class="tool-group" hidden>
+<label>旧版 <input id="old-file" type="file" accept=".json,application/json"></label>
+<label>新版 <input id="new-file" type="file" accept=".json,application/json"></label>
+<button id="set-plane">用旧版选面定工作平面</button>
+</div>
+<label>栅格 <select id="resolution"><option>32</option><option selected>64</option><option>128</option><option>256</option></select></label>
+<button id="download">导出 SVG</button>
+</div></header>
+<main>
+<div class="meta"><strong id="filename"></strong><span id="status" role="status"></span></div>
+<div id="summary" class="summary" aria-live="polite"></div>
+
+<section id="single-view">
+<div class="workspace"><section><h2>UV 矢量校样</h2><div id="vector" class="panel"></div><p>虚线标出接缝和非流形边。</p></section>
+<section><h2>像素覆盖</h2><canvas id="raster" class="panel" aria-label="像素覆盖栅格"></canvas><p id="probe" aria-live="polite"></p></section></div>
+<section><h2>面检查</h2><div class="table"><table><thead><tr><th scope="col">面</th><th scope="col">岛</th><th scope="col">提示</th><th scope="col">面积密度</th><th scope="col">命中像素</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</section>
+
+<section id="compare-view" hidden>
+<section><h2>工作平面校样</h2><div id="compare-vector" class="panel"></div><p id="plane-info"></p></section>
+<section><h2>缝分段核对</h2><div class="table"><table id="segment-table"><thead><tr><th>物理线</th><th>区段</th><th>结论</th><th>旧版两侧表面与 UV</th><th>新版两侧表面与 UV</th></tr></thead><tbody id="segment-rows"></tbody></table></div></section>
+<div class="workspace">
+<section><h2>旧版像素覆盖</h2><canvas id="old-raster" class="panel" aria-label="旧版像素覆盖"></canvas><p id="old-probe" aria-live="polite"></p><div class="table"><table><thead><tr><th>面</th><th>平面</th><th>提示</th></tr></thead><tbody id="old-rows"></tbody></table></div></section>
+<section><h2>新版像素覆盖</h2><canvas id="new-raster" class="panel" aria-label="新版像素覆盖"></canvas><p id="new-probe" aria-live="polite"></p><div class="table"><table><thead><tr><th>面</th><th>平面</th><th>提示</th></tr></thead><tbody id="new-rows"></tbody></table></div></section>
+</div>
+</section>
+</main></body></html>
