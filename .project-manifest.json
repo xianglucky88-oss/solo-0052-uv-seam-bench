@@ -30,9 +30,31 @@
       "id": "browser",
       "path": "src/browser",
       "responsibility": "文件导入、选择与导出"
+    },
+    {
+      "id": "preview",
+      "path": "src/preview",
+      "responsibility": "本地贴图、正交试贴视图光栅化、表面点追踪与 UV 反查"
     }
   ],
   "workflows": [
+    {
+      "id": "preview",
+      "name": "正交试贴与取色追踪",
+      "entry": "加载本地贴图并转动试贴视图",
+      "success": "逐角 UV 最近纹素取色，点表面追踪物理点并在 UV 校样标出实际取色点",
+      "failure": "越出方域显示缺纹，纹素中心未被该面盖住时保留定位并标明采样差异",
+      "module_ids": [
+        "preview",
+        "plot",
+        "browser"
+      ],
+      "steps": [
+        "本地贴图取色与正交光栅化",
+        "表面点拾取、遮挡重判与 UV 校样反查"
+      ],
+      "verification": "node scripts/preview-check.mjs"
+    },
     {
       "id": "mesh",
       "name": "网格导入",

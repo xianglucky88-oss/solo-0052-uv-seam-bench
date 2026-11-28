@@ -8,6 +8,10 @@
   "testing": "deferred",
   "workflow_checks": [
     {
+      "workflow_id": "preview",
+      "command": "node scripts/preview-check.mjs"
+    },
+    {
       "workflow_id": "mesh",
       "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const mesh=parse(JSON.stringify(sample)); assert.equal(inspect(mesh,64).faces.length,5); assert.throws(()=>parse(JSON.stringify({...sample,vertices:[[0,0,0]]})));'"
     },
