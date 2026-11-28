@@ -16,6 +16,7 @@ export function scan(faces, size) {
         if (!inside(points, (x+.5)/size, (y+.5)/size)) continue;
         const offset = y * size + x;
         if (counts[offset]++ === 0) owners[offset] = face.id;
+        else if (face.id < owners[offset]) owners[offset] = face.id;
         hits[face.id - 1]++;
       }
     }
