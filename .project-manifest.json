@@ -22,6 +22,11 @@
       "responsibility": "组合网格和覆盖结果"
     },
     {
+      "id": "pad",
+      "path": "src/pad",
+      "responsibility": "补边请求、精确求解与贴图读写"
+    },
+    {
       "id": "plot",
       "path": "src/plot",
       "responsibility": "矢量与栅格图纸"
@@ -120,6 +125,25 @@
         "选中面的描边进入同一图纸"
       ],
       "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const a=inspect(sample,64); assert.equal(diagram(a,1),diagram(a,1)); assert.notEqual(diagram(a,1),diagram(a,null)); assert.match(diagram(a,1),/stroke-dasharray/); assert.equal(a.faces.length,5);'"
+    },
+    {
+      "id": "pad",
+      "name": "贴图补边",
+      "entry": "打开同尺寸方图并选择连续缩小档",
+      "success": "导出 PNG 使所选档满足请求总数最多且补色最少，校样同源",
+      "failure": "尺寸不符或档位不连续拒绝",
+      "module_ids": [
+        "raster",
+        "audit",
+        "pad",
+        "plot",
+        "browser"
+      ],
+      "steps": [
+        "打开同尺寸方图并选择连续缩小档",
+        "导出 PNG 使所选档满足请求总数最多且补色最少，校样同源"
+      ],
+      "verification": "node scripts/pad-check.mjs"
     }
   ],
   "complexity": {

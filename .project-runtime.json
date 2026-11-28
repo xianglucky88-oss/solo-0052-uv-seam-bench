@@ -26,6 +26,14 @@
     {
       "workflow_id": "svg",
       "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const a=inspect(sample,64); assert.equal(diagram(a,1),diagram(a,1)); assert.notEqual(diagram(a,1),diagram(a,null)); assert.match(diagram(a,1),/stroke-dasharray/); assert.equal(a.faces.length,5);'"
+    },
+    {
+      "workflow_id": "pad",
+      "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {plan} from '\"'\"'./src/pad/plan.mjs'\"'\"'; import {normalize} from '\"'\"'./src/pad/levels.mjs'\"'\"'; const a=inspect(sample,64); const rgba=new Uint8ClampedArray(64*64*4).fill(255); const r=plan(a.raster,[1,2],rgba); assert.ok(r.total>0); assert.ok(r.satisfied<=r.total); assert.equal(r.levels.length,2); assert.ok(r.fills.every(f=>a.raster.domain[f.y*64+f.x]===0&&!a.raster.shared[f.y*64+f.x])); assert.ok(r.fills.every(f=>r.pixels[(f.y*64+f.x)*4+3]===255)); assert.throws(()=>normalize(new Set([1,3]),64),/连续/); assert.deepEqual(plan(a.raster,[1,2],rgba).fills,r.fills);'"
+    },
+    {
+      "workflow_id": "pad-solve",
+      "command": "node scripts/pad-check.mjs"
     }
   ]
 }

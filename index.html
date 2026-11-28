@@ -3,4 +3,7 @@
 <body><header><h1>纹域校核</h1><div class="tools"><button id="demo">折面样例</button><label>打开网格 <input id="file" type="file" accept=".json,application/json"></label><label>栅格 <select id="resolution"><option>32</option><option selected>64</option><option>128</option><option>256</option></select></label><button id="download">导出 SVG</button></div></header>
 <main><div class="meta"><strong id="filename"></strong><span id="status" role="status"></span></div><div id="summary" class="summary" aria-live="polite"></div>
 <div class="workspace"><section><h2>UV 矢量校样</h2><div id="vector" class="panel"></div><p>虚线标出接缝和非流形边。</p></section><section><h2>像素覆盖</h2><canvas id="raster" class="panel" aria-label="像素覆盖栅格"></canvas><p id="probe" aria-live="polite"></p></section></div>
-<section><h2>面检查</h2><div class="table"><table><thead><tr><th scope="col">面</th><th scope="col">岛</th><th scope="col">提示</th><th scope="col">面积密度</th><th scope="col">命中像素</th></tr></thead><tbody id="rows"></tbody></table></div></section></main></body></html>
+<section><h2>面检查</h2><div class="table"><table><thead><tr><th scope="col">面</th><th scope="col">岛</th><th scope="col">提示</th><th scope="col">面积密度</th><th scope="col">命中像素</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><h2>补边校样</h2><div class="tools"><label>打开贴图 <input id="texture" type="file" accept="image/png"></label><span id="levels" class="levels"></span><button id="pad" type="button">补边并导出 PNG</button></div>
+<canvas id="padded" class="panel" aria-label="补边校样"></canvas><p id="padprobe" aria-live="polite"></p><div id="padreport" class="padreport"></div>
+<p>补色位置按岛归属描边，红色为共用纹素；补色取该岛独占纹素的颜色，导出与校样为同一次结果。</p></section></main></body></html>

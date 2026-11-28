@@ -16,6 +16,13 @@ export function bind(ui, controller) {
   ui.demo.addEventListener('click', () => { loading++; controller.demo(); });
   ui.resolution.addEventListener('change', controller.resize);
   ui.download.addEventListener('click', () => exportDiagram(controller.audit(), controller.selected()));
+  ui.texture.addEventListener('change', async () => {
+    const file = ui.texture.files[0];
+    ui.texture.value = '';
+    if (file) controller.loadTexture(file);
+  });
+  ui.pad.addEventListener('click', () => controller.pad());
+  ui.padded.addEventListener('click', event => controller.probePadded(event));
   ui.raster.addEventListener('click', event => {
     const hit = probe(event, controller.audit());
     if (!hit) return;
