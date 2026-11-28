@@ -10,12 +10,13 @@ export function bind(ui, controller) {
     const id = ++loading;
     try {
       const mesh = await openMesh(file);
-      if (id === loading) controller.update(mesh, file.name);
+      if (id === loading) controller.load(mesh, file.name);
     } catch (error) { if (id === loading) ui.status.textContent = error.message; }
   });
   ui.demo.addEventListener('click', () => { loading++; controller.demo(); });
   ui.resolution.addEventListener('change', controller.resize);
   ui.download.addEventListener('click', () => exportDiagram(controller.audit(), controller.selected()));
+  ui.downloadJson.addEventListener('click', () => controller.exportJson());
   ui.raster.addEventListener('click', event => {
     const hit = probe(event, controller.audit());
     if (!hit) return;

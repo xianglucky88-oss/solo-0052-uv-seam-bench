@@ -4,3 +4,6 @@ export function color(island) {
 }
 export const warning = '#dc5967';
 export const paper = '#111e2b';
+export const adopted = '#7ee787';
+export const left = '#e3b341';
+export const marginMark = '#f0883e';

@@ -13,5 +13,9 @@ export function validate(mesh) {
       Array.isArray(face.uv) && face.uv.length === 3 && face.uv.every(item => vector(item, 2));
     if (!usable) throw new Error(`第 ${index + 1} 面的索引或 UV 无效。`);
   }
+  if (mesh.margins !== undefined && (!Array.isArray(mesh.margins) ||
+    mesh.margins.some(value => typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100000))) {
+    throw new Error('留白宽度 margins 须为按岛排列的非负有限数数组（当前档纹素）。');
+  }
   return mesh;
 }
