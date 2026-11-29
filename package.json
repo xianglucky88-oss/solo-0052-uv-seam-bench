@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "node scripts/check.mjs",
+    "test": "node --test test/*.test.mjs",
     "start": "python3 -m http.server 4815 --bind 127.0.0.1"
   }
 }
