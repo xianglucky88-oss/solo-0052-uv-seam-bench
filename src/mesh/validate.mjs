@@ -13,5 +13,8 @@ export function validate(mesh) {
       Array.isArray(face.uv) && face.uv.length === 3 && face.uv.every(item => vector(item, 2));
     if (!usable) throw new Error(`第 ${index + 1} 面的索引或 UV 无效。`);
   }
+  if (mesh.protectedEdges !== undefined && !Array.isArray(mesh.protectedEdges)) {
+    throw new Error('保护缝须为顶点号对数组。');
+  }
   return mesh;
 }

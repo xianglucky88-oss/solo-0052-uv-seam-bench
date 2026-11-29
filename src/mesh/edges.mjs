@@ -4,8 +4,9 @@ export function edges(faces) {
     for (let corner = 0; corner < 3; corner++) {
       const next = (corner + 1) % 3;
       const ordered = item.vertices[corner] < item.vertices[next] ? [corner,next] : [next,corner];
-      const key = ordered.map(i => item.vertices[i]).join(':');
-      const edge = {face, points:ordered.map(i => item.uv[i])};
+      const ends = ordered.map(i => item.vertices[i]);
+      const key = ends.join(':');
+      const edge = {face, ends, points:ordered.map(i => item.uv[i])};
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(edge);
     }

@@ -2,5 +2,25 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹域校核</title><link rel="stylesheet" href="./style.css"><script type="module" src="./src/main.mjs"></script></head>
 <body><header><h1>纹域校核</h1><div class="tools"><button id="demo">折面样例</button><label>打开网格 <input id="file" type="file" accept=".json,application/json"></label><label>栅格 <select id="resolution"><option>32</option><option selected>64</option><option>128</option><option>256</option></select></label><button id="download">导出 SVG</button></div></header>
 <main><div class="meta"><strong id="filename"></strong><span id="status" role="status"></span></div><div id="summary" class="summary" aria-live="polite"></div>
-<div class="workspace"><section><h2>UV 矢量校样</h2><div id="vector" class="panel"></div><p>虚线标出接缝和非流形边。</p></section><section><h2>像素覆盖</h2><canvas id="raster" class="panel" aria-label="像素覆盖栅格"></canvas><p id="probe" aria-live="polite"></p></section></div>
+<section class="tolerance-bar"><h2>容差校核</h2><div class="tools">
+<label>单版容差 <input id="tolerance" type="number" min="0" step="any" value="0.00000001"></label><button id="applyTolerance">按容差校核</button>
+<span class="sep"></span>
+<label>区间下限 <input id="lowTol" type="number" min="0" step="any" value="0"></label>
+<label>区间上限 <input id="highTol" type="number" min="0" step="any" value="0.05"></label>
+<button id="startReview">开始区间复核</button>
+</div></section>
+<section id="reviewPanel" class="review" hidden><h2>区间复核</h2>
+<div id="reviewResult" class="review-result"></div>
+<div class="tools">
+<label>面 A <input id="faceA" type="number" min="1" step="1" value="1"></label>
+<label>面 B <input id="faceB" type="number" min="1" step="1" value="2"></label>
+<button id="askPair">查两面最早何时同岛</button>
+<span id="pairAnswer" class="pair-answer" aria-live="polite"></span>
+</div>
+<div class="tools">
+<label>选用区间内容差 <input id="pickTolerance" type="number" min="0" step="any" value="0.01"></label>
+<button id="useTolerance">用此容差查当前校样</button>
+<button id="exitReview" class="ghost">退出复核</button>
+</div></section>
+<div class="workspace"><section><h2>UV 矢量校样</h2><div id="vector" class="panel"></div><p>线型区分保护缝、距离不合格缝、合格但被保护阻挡的缝、非流形边与区间变化边。</p></section><section><h2>像素覆盖</h2><canvas id="raster" class="panel" aria-label="像素覆盖栅格"></canvas><p id="probe" aria-live="polite"></p></section></div>
 <section><h2>面检查</h2><div class="table"><table><thead><tr><th scope="col">面</th><th scope="col">岛</th><th scope="col">提示</th><th scope="col">面积密度</th><th scope="col">命中像素</th></tr></thead><tbody id="rows"></tbody></table></div></section></main></body></html>
