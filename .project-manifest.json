@@ -17,6 +17,11 @@
       "responsibility": "有界像素覆盖与探针"
     },
     {
+      "id": "tiles",
+      "path": "src/tiles",
+      "responsibility": "格号、裁剪占位、格内扫描、格界缝、图片校验与贴图打包"
+    },
+    {
       "id": "audit",
       "path": "src/audit",
       "responsibility": "组合网格和覆盖结果"
@@ -120,6 +125,28 @@
         "选中面的描边进入同一图纸"
       ],
       "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const a=inspect(sample,64); assert.equal(diagram(a,1),diagram(a,1)); assert.notEqual(diagram(a,1),diagram(a,null)); assert.match(diagram(a,1),/stroke-dasharray/); assert.equal(a.faces.length,5);'"
+    },
+    {
+      "id": "tiles",
+      "name": "按格号交图",
+      "entry": "用绝对整数格号选择 UV 格（含负格、不相邻格）",
+      "success": "必交格由有效原三角实际占位决定，附图齐备后下载含原 PNG 的贴图包",
+      "failure": "缺图、重复、非方、边长不符或超预算时逐格提示并保留上一份完整校样",
+      "module_ids": [
+        "mesh",
+        "geometry",
+        "raster",
+        "tiles",
+        "audit",
+        "plot",
+        "browser"
+      ],
+      "steps": [
+        "用绝对整数格号维护选区并裁剪到半开格",
+        "按像素中心外接框合计预算并校验每格 PNG",
+        "齐备后打包必交格号与原 PNG，超预算保留上一份完整校样"
+      ],
+      "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {evaluateBatch,validateImages} from '\"'\"'./src/tiles/batch.mjs'\"'\"'; import {tileKey} from '\"'\"'./src/tiles/key.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; const a=inspect(sample,64); const b=evaluateBatch(a,[tileKey(0,0),tileKey(1,0),tileKey(5,5)],64); assert.ok(b.required.includes(tileKey(0,0))); assert.ok(b.empty.includes(tileKey(5,5))); assert.ok(b.budget>0); const png={decoded:true,name:\"a.png\",width:64,height:64,bytes:new Uint8Array(1),buffer:new ArrayBuffer(1)}; const img=new Map(b.required.map(k=>[k,[png]])); assert.equal(validateImages(b.required,img).complete,true);'"
     }
   ],
   "complexity": {

@@ -1,6 +1,50 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹域校核</title><link rel="stylesheet" href="./style.css"><script type="module" src="./src/main.mjs"></script></head>
-<body><header><h1>纹域校核</h1><div class="tools"><button id="demo">折面样例</button><label>打开网格 <input id="file" type="file" accept=".json,application/json"></label><label>栅格 <select id="resolution"><option>32</option><option selected>64</option><option>128</option><option>256</option></select></label><button id="download">导出 SVG</button></div></header>
-<main><div class="meta"><strong id="filename"></strong><span id="status" role="status"></span></div><div id="summary" class="summary" aria-live="polite"></div>
-<div class="workspace"><section><h2>UV 矢量校样</h2><div id="vector" class="panel"></div><p>虚线标出接缝和非流形边。</p></section><section><h2>像素覆盖</h2><canvas id="raster" class="panel" aria-label="像素覆盖栅格"></canvas><p id="probe" aria-live="polite"></p></section></div>
-<section><h2>面检查</h2><div class="table"><table><thead><tr><th scope="col">面</th><th scope="col">岛</th><th scope="col">提示</th><th scope="col">面积密度</th><th scope="col">命中像素</th></tr></thead><tbody id="rows"></tbody></table></div></section></main></body></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>纹域校核</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./src/main.mjs"></script>
+</head>
+<body>
+<header>
+  <h1>纹域校核</h1>
+  <div class="tools">
+    <button id="demo" type="button">折面样例</button>
+    <label>打开网格 <input id="file" type="file" accept=".json,application/json"></label>
+    <label>栅格 <select id="resolution"><option>32</option><option selected>64</option><option>128</option><option>256</option></select></label>
+    <button id="download" type="button">导出 SVG</button>
+  </div>
+</header>
+<main>
+  <div class="meta"><strong id="filename"></strong><span id="status" role="status"></span></div>
+  <div id="summary" class="summary" aria-live="polite"></div>
+  <div class="workspace">
+    <section><h2>UV 矢量校样</h2><div id="vector" class="panel"></div><p>虚线标出接缝和非流形边。</p></section>
+    <section><h2>像素覆盖</h2><canvas id="raster" class="panel" aria-label="像素覆盖栅格"></canvas><p id="probe" aria-live="polite"></p></section>
+  </div>
+  <section><h2>面检查</h2><div class="table"><table><thead><tr><th scope="col">面</th><th scope="col">岛</th><th scope="col">提示</th><th scope="col">面积密度</th><th scope="col">命中像素</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+
+  <section class="tile-desk">
+    <h2>按格号交图</h2>
+    <div class="tile-tools">
+      <label>添加 UV 格 i,j <input id="tileInput" type="text" placeholder="例如 1,-2" inputmode="numeric"></label>
+      <button id="addTile" type="button">加入选区</button>
+      <label>校样档位 <select id="proofSize"><option>32</option><option selected>64</option><option>128</option><option>256</option></select></label>
+      <button id="downloadPack" type="button" disabled>下载贴图包</button>
+    </div>
+    <p id="tileStatus" class="tile-status" role="status"></p>
+    <div class="table"><table>
+      <thead><tr><th scope="col">格号</th><th scope="col">类别</th><th scope="col">占位面积</th><th scope="col">原三角</th><th scope="col">命中像素</th><th scope="col">预算外接框</th><th scope="col">附图</th><th scope="col">操作</th></tr></thead>
+      <tbody id="tileRows"></tbody>
+    </table></div>
+    <div class="workspace">
+      <section><h2 id="tileSvgTitle">格内矢量校样</h2><div id="tileVector" class="panel"></div><p>实线格框为必交格，虚线格框为空/仅碰边角；红虚线为沿格界的真实缝。</p><button id="downloadTileSvg" type="button">导出本批格校样 SVG</button></section>
+      <section><h2>格内像素覆盖</h2><canvas id="tileRaster" class="panel" aria-label="格内像素覆盖"></canvas><p id="tileProbe" aria-live="polite"></p></section>
+    </div>
+    <div id="packInfo" class="pack-info" aria-live="polite"></div>
+  </section>
+</main>
+</body>
+</html>
