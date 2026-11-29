@@ -22,6 +22,11 @@
       "responsibility": "组合网格和覆盖结果"
     },
     {
+      "id": "texture",
+      "path": "src/texture",
+      "responsibility": "重复与镜像寻址、折回几何"
+    },
+    {
       "id": "plot",
       "path": "src/plot",
       "responsibility": "矢量与栅格图纸"
@@ -120,6 +125,94 @@
         "选中面的描边进入同一图纸"
       ],
       "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const a=inspect(sample,64); assert.equal(diagram(a,1),diagram(a,1)); assert.notEqual(diagram(a,1),diagram(a,null)); assert.match(diagram(a,1),/stroke-dasharray/); assert.equal(a.faces.length,5);'"
+    },
+    {
+      "id": "repeat",
+      "name": "重复寻址",
+      "entry": "选择常规重复或镜像重复",
+      "success": "同一贴图中心的多次读取按层累计",
+      "failure": "超限保留上一份成功校样",
+      "module_ids": [
+        "mesh",
+        "geometry",
+        "raster",
+        "texture",
+        "audit",
+        "plot",
+        "browser"
+      ],
+      "steps": [
+        "选择重复方式",
+        "按原三角实际读取位置累计覆盖"
+      ],
+      "verification": "node verify/repeat.test.mjs"
+    },
+    {
+      "id": "repeat_seams",
+      "name": "重复接缝",
+      "entry": "生成物理边与两侧读取位置",
+      "success": "区分原 UV 缝与重复后仍间断的边",
+      "failure": "整条边中途错位须报出",
+      "module_ids": [
+        "mesh",
+        "texture",
+        "audit",
+        "plot"
+      ],
+      "steps": [
+        "逐边比较实际地址",
+        "用原边和面号定位读取位置"
+      ],
+      "verification": "node verify/svg.test.mjs"
+    },
+    {
+      "id": "repeat_capacity",
+      "name": "重复容量边界",
+      "entry": "累计原三角实际命中",
+      "success": "恰好 800 万仍出校样",
+      "failure": "超限保留上一份成功报告与校样",
+      "module_ids": [
+        "raster",
+        "audit",
+        "browser"
+      ],
+      "steps": [
+        "按命中次数累计",
+        "超限不替换报告"
+      ],
+      "verification": "node verify/limit.test.mjs"
+    },
+    {
+      "id": "repeat_session",
+      "name": "重复会话保留",
+      "entry": "换档或换模式",
+      "success": "成功的新校样替换报告",
+      "failure": "失败只提示错误并保留上一份",
+      "module_ids": [
+        "browser",
+        "audit"
+      ],
+      "steps": [
+        "发布成功校样",
+        "失败不改报告"
+      ],
+      "verification": "node verify/browser.mjs"
+    },
+    {
+      "id": "repeat_lookup_events",
+      "name": "读取位置查询",
+      "entry": "原边与面号",
+      "success": "页面与 SVG 都能定位实际读取位置",
+      "failure": "未知原边给出提示",
+      "module_ids": [
+        "browser",
+        "plot",
+        "texture"
+      ],
+      "steps": [
+        "点选边或填键查询"
+      ],
+      "verification": "node verify/events.test.mjs"
     }
   ],
   "complexity": {

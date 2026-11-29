@@ -3,4 +3,5 @@ export function color(island) {
   return colors[(island - 1) % colors.length];
 }
 export const warning = '#dc5967';
+export const resolved = '#7fb069';
 export const paper = '#111e2b';

@@ -1,3 +1,4 @@
+// 共享连续边的面归岛。岛始终按原 UV 判定，不随重复模式改变。
 export function islands(count, edges) {
   const parents = Array.from({length:count}, (_, index) => index);
   function root(index) {
