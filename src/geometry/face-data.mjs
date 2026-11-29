@@ -7,7 +7,7 @@ export function faceData(mesh, islandIds) {
     const surface = area(...face.vertices.map(id => mesh.vertices[id]));
     const degenerate = Math.abs(uvArea) <= EPSILON || surface <= EPSILON;
     const outside = face.uv.some(([u,v]) => u < 0 || u > 1 || v < 0 || v > 1);
-    return {id:index + 1, island:islandIds[index], uv:face.uv, uvArea, surface, degenerate, outside,
+    return {id:index + 1, island:islandIds[index], uv:face.uv, vertices:face.vertices, uvArea, surface, degenerate, outside,
       flipped:uvArea < -EPSILON, density:degenerate ? null : Math.sqrt(Math.abs(uvArea) / surface)};
   });
 }

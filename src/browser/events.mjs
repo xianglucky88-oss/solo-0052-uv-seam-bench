@@ -1,25 +1,40 @@
-import {probe} from './probe.mjs';
-import {openMesh} from './import.mjs';
-import {exportDiagram} from './export.mjs';
+import {openMesh, openSurface} from './import.mjs';
+import {exportDiagram, exportNormal} from './export.mjs';
+
 export function bind(ui, controller) {
   let loading = 0;
-  ui.file.addEventListener('change', async () => {
-    const file = ui.file.files[0];
-    ui.file.value = '';
+  const load = async (input, opener, apply) => {
+    const file = input.files[0];
+    input.value = '';
     if (!file) return;
     const id = ++loading;
     try {
-      const mesh = await openMesh(file);
-      if (id === loading) controller.update(mesh, file.name);
-    } catch (error) { if (id === loading) ui.status.textContent = error.message; }
-  });
+      const mesh = await opener(file);
+      if (id !== loading) return;
+      apply(mesh, file.name);
+    } catch (error) {
+      if (id === loading) ui.status.textContent = error.message;
+    }
+  };
+  ui.file.addEventListener('change', () => load(ui.file, openMesh, controller.low));
+  ui.detail.addEventListener('change', () => load(ui.detail, openSurface, controller.high));
   ui.demo.addEventListener('click', () => { loading++; controller.demo(); });
-  ui.resolution.addEventListener('change', controller.resize);
-  ui.download.addEventListener('click', () => exportDiagram(controller.audit(), controller.selected()));
+  ui.resolution.addEventListener('change', controller.refresh);
+  ui.distance.addEventListener('change', controller.refresh);
+  ui.mode.addEventListener('change', controller.mode);
+  ui.download.addEventListener('click', () => exportDiagram(controller.run()));
+  ui.bake.addEventListener('click', () => exportNormal(controller.run()).catch(error => { ui.status.textContent = error.message; }));
   ui.raster.addEventListener('click', event => {
-    const hit = probe(event, controller.audit());
+    const hit = controller.probe(event);
     if (!hit) return;
-    ui.probe.textContent = `像素 (${hit.x}, ${hit.y}) · ${hit.count} 层${hit.face ? ` · 首个面 ${hit.face}` : ''}`;
-    if (hit.face) controller.select(hit.face);
+    const message = controller.describe(hit);
+    if (hit.plain) {
+      if (hit.face) controller.select(hit.face);
+    } else if (hit.centreFaces.length) {
+      controller.select(hit.centreFaces[0]);
+    } else if (hit.faces.length) {
+      controller.select(hit.faces[0]);
+    }
+    ui.probe.textContent = message;
   });
 }
