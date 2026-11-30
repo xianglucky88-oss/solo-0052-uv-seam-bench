@@ -1,13 +1,15 @@
+import {emptyShade, singleShade, anomalyShade, allowedShade} from './palette.mjs';
 export function pixels(canvas, audit) {
-  const {size, counts} = audit.raster;
+  const {size, counts, classes} = audit.raster;
   canvas.width = size;
   canvas.height = size;
   const context = canvas.getContext('2d');
   const image = context.createImageData(size, size);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const layers = counts[y*size+x];
-      const shade = layers === 0 ? [17,30,43] : layers === 1 ? [67,145,167] : [246,107,114];
+      const offset = y*size+x;
+      const layers = counts[offset];
+      const shade = layers === 0 ? emptyShade : classes[offset] === 1 ? allowedShade : classes[offset] === 2 ? anomalyShade : singleShade;
       image.data.set([...shade,255], ((size-1-y)*size+x)*4);
     }
   }

@@ -4,3 +4,7 @@ export function color(island) {
 }
 export const warning = '#dc5967';
 export const paper = '#111e2b';
+export const emptyShade = [17,30,43];
+export const singleShade = [67,145,167];
+export const anomalyShade = [246,107,114];
+export const allowedShade = [108,201,142];

@@ -19,7 +19,18 @@ export function bind(ui, controller) {
   ui.raster.addEventListener('click', event => {
     const hit = probe(event, controller.audit());
     if (!hit) return;
-    ui.probe.textContent = `像素 (${hit.x}, ${hit.y}) · ${hit.count} 层${hit.face ? ` · 首个面 ${hit.face}` : ''}`;
+    const audit = controller.audit();
+    const offset = hit.y * audit.raster.size + hit.x;
+    const code = audit.raster.classes[offset];
+    let state;
+    if (hit.count === 0) state = '空';
+    else if (code === 1) {
+      const islands = hit.covers.map(id => audit.faces[id - 1].island);
+      state = `允许叠用（岛对 ${islands[0]} ⇄ ${islands[1]}）`;
+    } else if (code === 2) state = `叠用异常（${audit.raster.reasons[offset]}）`;
+    else state = '单层';
+    const covers = hit.covers.length ? ` · 覆盖面 ${hit.covers.join('、')}` : '';
+    ui.probe.textContent = `像素 (${hit.x}, ${hit.y}) · ${hit.count} 层 · ${state}${hit.face ? ` · 首个面 ${hit.face}` : ''}${covers}`;
     if (hit.face) controller.select(hit.face);
   });
 }
