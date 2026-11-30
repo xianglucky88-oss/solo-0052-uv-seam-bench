@@ -3,4 +3,11 @@
 <body><header><h1>纹域校核</h1><div class="tools"><button id="demo">折面样例</button><label>打开网格 <input id="file" type="file" accept=".json,application/json"></label><label>栅格 <select id="resolution"><option>32</option><option selected>64</option><option>128</option><option>256</option></select></label><button id="download">导出 SVG</button></div></header>
 <main><div class="meta"><strong id="filename"></strong><span id="status" role="status"></span></div><div id="summary" class="summary" aria-live="polite"></div>
 <div class="workspace"><section><h2>UV 矢量校样</h2><div id="vector" class="panel"></div><p>虚线标出接缝和非流形边。</p></section><section><h2>像素覆盖</h2><canvas id="raster" class="panel" aria-label="像素覆盖栅格"></canvas><p id="probe" aria-live="polite"></p></section></div>
-<section><h2>面检查</h2><div class="table"><table><thead><tr><th scope="col">面</th><th scope="col">岛</th><th scope="col">提示</th><th scope="col">面积密度</th><th scope="col">命中像素</th></tr></thead><tbody id="rows"></tbody></table></div></section></main></body></html>
+<section><h2>面检查</h2><div class="table"><table><thead><tr><th scope="col">可印</th><th scope="col">面</th><th scope="col">岛</th><th scope="col">提示</th><th scope="col">面积密度</th><th scope="col">命中像素</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section id="decal"><h2>面贴花</h2>
+<div class="decal-tools"><label>底图 <input id="baseFile" type="file" accept="image/png"></label><span id="baseName" class="file-name">未载入</span><label>贴花 <input id="decalFile" type="file" accept="image/png"></label><span id="decalName" class="file-name">未载入</span><button id="place" type="button">印花并预览</button><button id="resetPlacement" type="button">清除框选</button><button id="downloadBase" type="button">下载底图</button></div>
+<p id="decalStatus" class="note" role="status" aria-live="polite"></p>
+<div class="workspace"><section><h2>模型 XY 平面</h2><canvas id="xy" width="480" height="480" class="panel" aria-label="模型 XY 平面，拖动框出印花位置"></canvas><p>在模型 XY 平面按住拖动框出印花位置，从 +Z 投下。</p></section>
+<section><h2>印好底图预览</h2><canvas id="result" width="480" height="480" class="panel" aria-label="印好的底图"></canvas><p id="decalSummary" aria-live="polite"></p></section></div>
+<div id="conflicts" class="conflicts" aria-live="polite"></div>
+</section></main></body></html>
