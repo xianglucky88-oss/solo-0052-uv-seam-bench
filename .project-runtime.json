@@ -12,6 +12,10 @@
       "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const mesh=parse(JSON.stringify(sample)); assert.equal(inspect(mesh,64).faces.length,5); assert.throws(()=>parse(JSON.stringify({...sample,vertices:[[0,0,0]]})));'"
     },
     {
+      "workflow_id": "obj",
+      "command": "node scripts/check-obj.mjs"
+    },
+    {
       "workflow_id": "seams",
       "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const a=inspect(sample,64); assert.equal(a.summary.islands,3); assert.equal(a.summary.seams,1); assert.equal(a.faces[0].island,a.faces[1].island); const f=sample.faces[0]; assert.ok(inspect({...sample,faces:[f,f,f]},32).summary.nonmanifold>0);'"
     },

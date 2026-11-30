@@ -9,7 +9,7 @@
     {
       "id": "geometry",
       "path": "src/geometry",
-      "responsibility": "三维面积、UV 朝向和密度"
+      "responsibility": "源面轮廓与共用剖分、三维面积、UV 朝向和密度"
     },
     {
       "id": "raster",
@@ -36,19 +36,38 @@
     {
       "id": "mesh",
       "name": "网格导入",
-      "entry": "样例或本地 JSON",
-      "success": "保留逐角 UV 并生成审计",
-      "failure": "无效索引拒绝",
+      "entry": "样例、本地 JSON 或 OBJ",
+      "success": "保留逐角 UV 并生成源面审计",
+      "failure": "无效索引或不合规源面指出对应源面",
       "module_ids": [
         "mesh",
         "geometry",
         "audit"
       ],
       "steps": [
-        "样例或本地 JSON",
-        "保留逐角 UV 并生成审计"
+        "样例、本地 JSON 或 OBJ",
+        "保留逐角 UV 并生成源面审计"
       ],
       "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const mesh=parse(JSON.stringify(sample)); assert.equal(inspect(mesh,64).faces.length,5); assert.throws(()=>parse(JSON.stringify({...sample,vertices:[[0,0,0]]})));'"
+    },
+    {
+      "id": "obj",
+      "name": "OBJ 导入",
+      "entry": "带逐角纹理索引的 OBJ",
+      "success": "三至十二角源面统一剖分",
+      "failure": "正负索引与源面身份报告",
+      "module_ids": [
+        "mesh",
+        "geometry",
+        "audit",
+        "raster",
+        "plot"
+      ],
+      "steps": [
+        "带逐角纹理索引的 OBJ",
+        "三至十二角源面统一剖分"
+      ],
+      "verification": "node scripts/check-obj.mjs"
     },
     {
       "id": "seams",
