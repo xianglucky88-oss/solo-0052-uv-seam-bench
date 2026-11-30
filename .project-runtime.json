@@ -26,6 +26,10 @@
     {
       "workflow_id": "svg",
       "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {sample} from '\"'\"'./src/mesh/sample.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; import {point} from '\"'\"'./src/raster/point.mjs'\"'\"'; import {diagram} from '\"'\"'./src/plot/svg.mjs'\"'\"'; const a=inspect(sample,64); assert.equal(diagram(a,1),diagram(a,1)); assert.notEqual(diagram(a,1),diagram(a,null)); assert.match(diagram(a,1),/stroke-dasharray/); assert.equal(a.faces.length,5);'"
+    },
+    {
+      "workflow_id": "decimate",
+      "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {readFileSync} from '\"'\"'node:fs'\"'\"'; import {parse} from '\"'\"'./src/mesh/parse.mjs'\"'\"'; import {decimate} from '\"'\"'./src/mesh/decimate.mjs'\"'\"'; import {inspect} from '\"'\"'./src/audit/inspect.mjs'\"'\"'; const mesh=parse(readFileSync('\"'\"'assets/plate-current.json'\"'\"','\"'\"'utf8'\"'\"')); const r=decimate(mesh); assert.ok(r.stats.outputFaces<r.stats.inputFaces); assert.equal(inspect(r.mesh,64).summary.holes,1); assert.equal(inspect(r.mesh,64).summary.creases,inspect(mesh,64).summary.creases); assert.equal(inspect(r.mesh,64).summary.transitions,6); assert.equal(r.warnings.filter(w=>w.type==='\"'\"'nonmanifold'\"'\"').length,1); const unsafe=parse(readFileSync('\"'\"'assets/unsafe-cases.json'\"'\"','\"'\"'utf8'\"'\"')); const u=decimate(unsafe); assert.ok(u.stats.outputFaces<unsafe.faces.length); assert.ok(u.warnings.some(w=>w.type==='\"'\"'nonmanifold'\"'\"'));'"
     }
   ]
 }

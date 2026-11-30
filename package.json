@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "node scripts/check.mjs",
-    "start": "python3 -m http.server 4815 --bind 127.0.0.1"
+    "start": "python3 -m http.server 4815 --bind 127.0.0.1",
+    "verify:decimate": "node tools/generate-plate.mjs && node tools/generate-unsafe.mjs && node tools/run-decimate.mjs assets/plate-current.json assets/plate-decimated.json && node tools/run-decimate.mjs assets/unsafe-cases.json assets/unsafe-cases.decimated.json && node tools/verify-decimation.mjs assets/plate-current.json assets/plate-decimated.json && node tools/verify-decimation.mjs assets/unsafe-cases.json assets/unsafe-cases.decimated.json"
   }
 }
